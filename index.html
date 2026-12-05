@@ -9,14 +9,14 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;background:#0a0310;color:#fce9f5;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+    -webkit-font-smoothing:antialiased;overflow-x:clip}
   #scene{position:fixed;inset:0;z-index:0;display:block}
   main{position:relative;z-index:1}
 
   .hero{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;
-    justify-content:flex-end;padding-bottom:13vh;pointer-events:none}
-  .hero .eyebrow{font-size:10.5px;letter-spacing:.6em;color:#ffc4e4;opacity:.72;text-indent:.6em;
-    text-shadow:0 0 14px rgba(255,120,200,.35)}
+    justify-content:flex-end;padding-bottom:15vh;pointer-events:none}
+  .hero .eyebrow{font-size:10.5px;letter-spacing:.6em;color:#ffd7ee;opacity:.88;text-indent:.6em;
+    text-shadow:0 0 16px rgba(255,110,195,.6),0 0 3px rgba(50,0,35,.9)}
   .hero .hint{margin-top:20px;font-size:10px;letter-spacing:.30em;color:#d59ec0;
     opacity:.52;animation:bob 3s ease-in-out infinite;text-indent:.30em}
   @keyframes bob{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(7px);opacity:.72}}
@@ -27,16 +27,28 @@
   .chapter.on{opacity:1;transform:none}
   .card{max-width:460px;width:100%;text-align:center}
 
+  .to{padding-left:18px;text-align:left;margin-bottom:1.3em;
+    font-size:14px;letter-spacing:.16em;color:#f3cbe3;
+    text-shadow:0 0 16px rgba(255,120,200,.4)}
   blockquote{max-width:360px;margin:0 auto;text-align:left;padding-left:16px;
     border-left:1px solid rgba(230,160,200,.34)}
   blockquote p{font-size:14px;line-height:2.4;color:#d3a9c4;letter-spacing:.12em}
   blockquote p + p{margin-top:.3em}
   blockquote .from{display:block;margin-top:16px;font-size:10.5px;color:#a67e97;letter-spacing:.2em}
 
-  .wish p{font-size:17px;line-height:2.2;color:#ffe3f3;letter-spacing:.1em;
+  .wish p{font-size:16px;line-height:2.1;color:#ffe3f3;letter-spacing:.1em;
     text-shadow:0 0 28px rgba(255,120,200,.42)}
   .wish p + p{margin-top:.5em}
-  .wish .soft{margin-top:1.5em;font-size:12.5px;color:#c89ab8;letter-spacing:.24em;
+  .wishhead{margin-bottom:.85em}
+  .whead-star{font-size:17px;line-height:1;color:#cfe4ff;margin-bottom:.5em;
+    text-shadow:0 0 14px rgba(150,205,255,.95),0 0 34px rgba(110,170,255,.55)}
+  .wishhead p{font-size:15px;line-height:1.9;color:#ecc6dd;letter-spacing:.14em}
+  .wishhead p + p{margin-top:.1em}
+  .wishpara{margin-top:.9em;max-width:300px;margin-left:auto;margin-right:auto}
+  .wishpara p{font-size:14px;line-height:2.15;color:#dfb2cd;letter-spacing:.06em;
+    text-shadow:0 0 14px rgba(255,120,200,.28)}
+  .wishpara p + p{margin-top:.15em}
+  .wish .soft{margin-top:1.45em;font-size:12.5px;color:#c89ab8;letter-spacing:.24em;
     text-shadow:none}
 
   .chapter-empty{min-height:84vh}
@@ -51,22 +63,26 @@
   .final .sub{margin-top:26px;font-size:12.5px;letter-spacing:.3em;color:#c7a0bc;
     opacity:0;transition:opacity 1.8s ease .5s;text-indent:.3em}
   .final.on .sub{opacity:.7}
-  .final .sign{margin-top:58px;font-size:11px;color:#9c7790;letter-spacing:.24em;
+  .final .gap{margin-top:18px;font-size:11.5px;letter-spacing:.2em;color:#a98aa4;
+    opacity:0;transition:opacity 2s ease .85s;text-indent:.2em}
+  .final.on .gap{opacity:.58}
+  .final .sign{margin-top:46px;font-size:11px;color:#9c7790;letter-spacing:.24em;
     opacity:0;transition:opacity 2s ease 1s}
   .final.on .sign{opacity:.4}
 
 
-  .codepane{position:fixed;left:14px;top:6.5vh;z-index:1;pointer-events:none;
+  .codepane{position:fixed;left:14px;top:7.5vh;z-index:1;pointer-events:none;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:9px;line-height:1.8;color:#f0c4e2;opacity:.55;
-    white-space:pre;letter-spacing:.02em;
-    text-shadow:0 0 10px rgba(255,110,200,.55),0 0 2px rgba(60,0,40,.9);
-    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,.9) 38%,rgba(0,0,0,.35) 62%,rgba(0,0,0,0) 84%);
-    mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,.9) 38%,rgba(0,0,0,.35) 62%,rgba(0,0,0,0) 84%)}
-  .codepane .k{color:#a9c9ff;opacity:.85}
-  .codepane .c{color:#8e6b86;opacity:.8}
-  .codepane .s{color:#ffc4e8;opacity:.9}
+    font-size:9.2px;line-height:1.85;color:#f6d3ea;opacity:.62;
+    white-space:pre;letter-spacing:.02em;max-width:80vw;overflow:hidden;
+    text-shadow:0 0 12px rgba(255,110,200,.7),0 0 3px rgba(50,0,35,.95)}
+  .codepane .k{color:#c6dcff;opacity:.95}
+  .codepane .c{color:#e2b8d2;opacity:.92}
+  .codepane .s{color:#ffd4ef;opacity:.96}
   .codepane .w{font-family:inherit;letter-spacing:.06em}
+
+  .scrim{position:fixed;left:0;right:0;bottom:0;height:26vh;z-index:0;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(8,2,14,0),rgba(8,2,14,.55) 62%,rgba(8,2,14,.82))}
 
   #musicBtn{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));
     width:38px;height:38px;border-radius:50%;z-index:3;cursor:pointer;
@@ -88,6 +104,7 @@
 </head>
 <body>
 <canvas id="scene"></canvas>
+<div class="scrim"></div>
 <main>
   <pre class="codepane" aria-hidden="true"><span class="c">// for 周, on Christmas Eve</span>
 <span class="k">const</span> star <span class="k">=</span> sky.<span class="s">pick</span>();
@@ -95,14 +112,7 @@
 star.<span class="s">leave</span>(home);
 <span class="k">await</span> star.<span class="s">cross</span>(lake);
 
-<span class="k">for</span> (<span class="k">const</span> turn <span class="k">of</span> years) {
-  ribbon.<span class="s">follow</span>(star);
-  pine.<span class="s">blush</span>(turn);
-  pine.<span class="s">hang</span>(lights);
-}
-
 star.<span class="s">rest</span>(pine.top);
-<span class="s">write</span>(<span class="s">"Merry Christmas"</span>);
 <span class="k">await</span> <span class="w">我们</span>;</pre>
 
   <section class="hero">
@@ -113,10 +123,11 @@ star.<span class="s">rest</span>(pine.top);
   <!-- ========= 文字在这里改 ========= -->
   <section class="chapter" data-chapter>
     <div class="card">
+      <div class="to">致 我的好朋友　周日康</div>
       <blockquote>
         <p>望平安喜乐，得偿所愿。</p>
-        <p>接下来就是圣诞、元旦、生日。</p>
-        <span class="from">—— 二〇二四，你写的</span>
+        <p>本月开心不缺席。</p>
+        <span class="from">—— 前年圣诞，你写的</span>
       </blockquote>
     </div>
   </section>
@@ -126,15 +137,25 @@ star.<span class="s">rest</span>(pine.top);
 
   <section class="chapter" data-chapter>
     <div class="card wish">
-      <p>愿你天天开心。</p>
-      <p>愿我们越来越好。</p>
+      <div class="wishhead">
+        <div class="whead-star">★</div>
+        <p>祝愿你</p>
+        <p>抽卡不歪</p>
+      </div>
+      <p>愿你天天开心</p>
+      <p>愿我们越来越好</p>
+      <div class="wishpara">
+        <p>少熬一点夜，多吃一点饭</p>
+        <p>别老愁眉苦脸的，也别老一个人</p>
+      </div>
       <p class="soft">今年换我写</p>
     </div>
   </section>
 
   <section class="final" data-final>
     <div class="big">圣诞快乐</div>
-    <div class="sub">去年你写的，今年我接着写</div>
+    <div class="sub">前年你写的，今年我接着写</div>
+    <div class="gap">中间那一年，我们都没说话。</div>
     <div class="sign">— 谢佰富</div>
   </section>
   <!-- ========= 文字结束 ========= -->
@@ -265,8 +286,8 @@ function initScene(w, h, seed) {
   S.rng = mulberry32(seed || 20251225);
   RND = S.rng;
   S.cx = w * 0.5;
-  S.baseY = h * 0.845;
-  S.H = Math.min(h * 0.60, 560);
+  S.baseY = h * 0.800;
+  S.H = Math.min(h * 0.565, 520);
   S.R = Math.min(w * 0.30, S.H * 0.40);
 
   buildSprites();
@@ -545,7 +566,7 @@ var scrollRef = 0;
 function drawScene(ctx, w, h, t, progress, pulse, dt, build) {
   scrollRef = progress;
   // 滚下去以后树稍微变暗，给文字让路
-  var treeA = 1 - 0.42 * smooth(0.18, 0.62, progress);
+  var treeA = 1 - 0.68 * smooth(0.26, 0.56, progress);
 
   drawBackground(ctx, w, h, t);
   drawGround(ctx, treeA);
@@ -568,7 +589,7 @@ function boot() {
   var canvas = document.getElementById('scene');
   var ctx = canvas.getContext('2d');
   var DPR = 1, W = 0, H = 0;
-  var t = 0, scrollP = 0, tapPulse = 0, lastT = 0;
+  var t = 0, scrollP = 0, tapPulse = 0, lastT = 0, lastCheck = 0;
   var START_DELAY = 0.7, BUILD_TIME = 4.6;   // 开场先停一下，再花 4.6 秒长满
 
   function resize() {
@@ -585,19 +606,43 @@ function boot() {
 
   var chapters = [].slice.call(document.querySelectorAll('[data-chapter]'));
   var finalEl = document.querySelector('[data-final]');
+  var scroller = document.scrollingElement || document.documentElement;
+
+  function scrollTopNow() {
+    return window.pageYOffset
+        || (scroller && scroller.scrollTop)
+        || document.body.scrollTop || 0;
+  }
+
+  function markVisible() {
+    for (var i = 0; i < chapters.length; i++) {
+      if (chapters[i].classList.contains('on')) continue;
+      var r = chapters[i].getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.82 && r.bottom > window.innerHeight * 0.06) {
+        chapters[i].classList.add('on');
+      }
+    }
+    if (finalEl && !finalEl.classList.contains('on')) {
+      var fr = finalEl.getBoundingClientRect();
+      if (fr.top < window.innerHeight * 0.78) finalEl.classList.add('on');
+    }
+  }
 
   function onScroll() {
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    scrollP = max > 0 ? clamp01(window.pageYOffset / max) : 0;
-    for (var i = 0; i < chapters.length; i++) {
-      var r = chapters[i].getBoundingClientRect();
-      var mid = r.top + r.height / 2;
-      if (mid < window.innerHeight * 0.88 && mid > -r.height * 0.2) chapters[i].classList.add('on');
-    }
-    if (finalEl && finalEl.getBoundingClientRect().top < window.innerHeight * 0.70) {
-      finalEl.classList.add('on');
-    }
+    var max = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight);
+    scrollP = max > 0 ? clamp01(scrollTopNow() / max) : 0;
+    markVisible();
+  }
 
+  // 主方案：IntersectionObserver
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) entries[i].target.classList.add('on');
+      }
+    }, { root: null, rootMargin: '0px 0px -14% 0px', threshold: 0.01 });
+    for (var ci = 0; ci < chapters.length; ci++) io.observe(chapters[ci]);
+    if (finalEl) io.observe(finalEl);
   }
 
   var ticking = false;
@@ -625,6 +670,8 @@ function boot() {
     var build = clamp01((t - START_DELAY) / BUILD_TIME);
     build = build * build * (3 - 2 * build);   // 缓入缓出
 
+    if (now - lastCheck > 300) { lastCheck = now; onScroll(); }
+
     ctx.clearRect(0, 0, W, H);
     drawScene(ctx, W, H, t, scrollP, tapPulse, dt, build);
     requestAnimationFrame(loop);
@@ -635,6 +682,10 @@ function boot() {
     setTimeout(function () { resize(); onScroll(); }, 260);
   });
   window.addEventListener('scroll', onScrollThrottled, { passive: true });
+  document.addEventListener('scroll', onScrollThrottled, { passive: true, capture: true });
+  document.addEventListener('touchmove', onScrollThrottled, { passive: true });
+  document.addEventListener('touchstart', onScrollThrottled, { passive: true });
+  setInterval(onScroll, 400);
   document.addEventListener('touchstart', onTap, { passive: true });
   document.addEventListener('mousedown', onTap);
 
