@@ -25,7 +25,11 @@
     padding:0 30px;opacity:0;transform:translateY(26px);
     transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.16,.8,.24,1)}
   .chapter.on{opacity:1;transform:none}
-  .card{max-width:460px;width:100%;text-align:center}
+  .card{max-width:460px;width:100%;text-align:center;
+    padding:34px 24px 30px;
+    background:radial-gradient(ellipse 78% 70% at 50% 50%,
+      rgba(10,3,16,.86) 0%, rgba(10,3,16,.66) 48%, rgba(10,3,16,.30) 74%, rgba(10,3,16,0) 100%);
+    border-radius:28px}
 
   .to{padding-left:18px;text-align:left;margin-bottom:1.3em;
     font-size:14px;letter-spacing:.16em;color:#f3cbe3;
@@ -92,6 +96,8 @@
     opacity:.55;transition:opacity .3s,transform .3s,box-shadow .3s;
     font-family:-apple-system,sans-serif;padding:0}
   #musicBtn:active{transform:scale(.92)}
+  #musicBtn svg{vertical-align:middle;margin-top:-2px}
+  #musicBtn.on svg{opacity:1}
   #musicBtn.on{opacity:.9;box-shadow:0 0 18px rgba(255,120,200,.45);
     animation:spinslow 6s linear infinite}
   @keyframes spinslow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -162,7 +168,7 @@ star.<span class="s">rest</span>(pine.top);
 </main>
 
 
-<button id="musicBtn" aria-label="播放音乐">♪</button>
+<button id="musicBtn" aria-label="播放音乐"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 18V7.2l9-2.2v10.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="18.1" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.6" cy="15.9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
 
 <script>
 /* =========================================================
@@ -566,7 +572,7 @@ var scrollRef = 0;
 function drawScene(ctx, w, h, t, progress, pulse, dt, build) {
   scrollRef = progress;
   // 滚下去以后树稍微变暗，给文字让路
-  var treeA = 1 - 0.68 * smooth(0.26, 0.56, progress);
+  var treeA = 1 - 0.72 * smooth(0.10, 0.42, progress);
 
   drawBackground(ctx, w, h, t);
   drawGround(ctx, treeA);
@@ -685,7 +691,16 @@ function boot() {
   document.addEventListener('scroll', onScrollThrottled, { passive: true, capture: true });
   document.addEventListener('touchmove', onScrollThrottled, { passive: true });
   document.addEventListener('touchstart', onScrollThrottled, { passive: true });
-  setInterval(onScroll, 400);
+  var pollId = setInterval(onScroll, 400);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      clearInterval(pollId);
+      pollId = null;
+    } else if (!pollId) {
+      pollId = setInterval(onScroll, 400);
+      onScroll();
+    }
+  });
   document.addEventListener('touchstart', onTap, { passive: true });
   document.addEventListener('mousedown', onTap);
 
