@@ -326,6 +326,7 @@ function initScene(w, h, seed) {
   buildSprites();
   buildTree();
   buildBackground();
+  buildMeteors();
   buildPetals();
   RND = Math.random;
 }
@@ -368,6 +369,79 @@ function buildTree() {
     }
     S.ribbons.push(strand);
   }
+}
+
+function buildMeteors() {
+  S.meteors = [];
+  S.meteorTimer = rand(1.2, 3.2);
+}
+
+function spawnMeteor() {
+  var w = S.w, h = S.h;
+  var fromLeft = rand(0, 1) < 0.55;
+  var tilt = rand(0.30, 0.62);            // 下坠角度
+  var sp = rand(560, 980);
+  S.meteors.push({
+    x: fromLeft ? rand(-w * 0.15, w * 0.6) : rand(w * 0.4, w * 1.15),
+    y: rand(-h * 0.05, h * 0.42),
+    vx: (fromLeft ? 1 : -1) * Math.cos(tilt) * sp,
+    vy: Math.sin(tilt) * sp,
+    len: rand(90, 220),
+    life: rand(0.75, 1.45),
+    age: 0,
+    warm: rand(0, 1) < 0.3,
+    w: rand(1.0, 2.2)
+  });
+}
+
+function drawMeteors(ctx, dt) {
+  if (!S.meteors) buildMeteors();
+  S.meteorTimer -= dt;
+  if (S.meteorTimer <= 0) {
+    spawnMeteor();
+    if (rand(0, 1) < 0.25) spawnMeteor();
+    S.meteorTimer = rand(2.0, 5.5);
+  }
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  for (var i = S.meteors.length - 1; i >= 0; i--) {
+    var m = S.meteors[i];
+    m.age += dt;
+    m.x += m.vx * dt;
+    m.y += m.vy * dt;
+    if (m.age > m.life) { S.meteors.splice(i, 1); continue; }
+
+    var p = m.age / m.life;
+    var fade = p < 0.18 ? p / 0.18 : (p > 0.6 ? (1 - p) / 0.4 : 1);
+    fade = clamp01(fade);
+    var sp2 = Math.sqrt(m.vx * m.vx + m.vy * m.vy) || 1;
+    var tx = m.x - (m.vx / sp2) * m.len;
+    var ty = m.y - (m.vy / sp2) * m.len;
+
+    // 尾迹
+    var g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+    var c1 = m.warm ? '255,226,190' : '214,234,255';
+    g.addColorStop(0, 'rgba(' + c1 + ',' + (0.85 * fade) + ')');
+    g.addColorStop(0.45, 'rgba(' + c1 + ',' + (0.22 * fade) + ')');
+    g.addColorStop(1, 'rgba(' + c1 + ',0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = m.w;
+    ctx.beginPath();
+    ctx.moveTo(m.x, m.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    // 头部亮点
+    var hg = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 9);
+    hg.addColorStop(0, 'rgba(255,255,250,' + (0.95 * fade) + ')');
+    hg.addColorStop(0.4, 'rgba(' + c1 + ',' + (0.35 * fade) + ')');
+    hg.addColorStop(1, 'rgba(' + c1 + ',0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(m.x, m.y, 9, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function buildBackground() {
@@ -657,6 +731,7 @@ function drawScene(ctx, w, h, t, progress, pulse, dt, build) {
   var treeA = 1 - 0.72 * smooth(0.10, 0.42, progress);
 
   drawBackground(ctx, w, h, t);
+  drawMeteors(ctx, dt);
   drawGround(ctx, treeA);
   drawTree(ctx, t, treeA, build === undefined ? 1 : build);
   drawTopStar(ctx, t, treeA, pulse, build === undefined ? 1 : build);
