@@ -520,12 +520,67 @@ function drawTree(ctx, t, alpha, build) {
     }
   }
 
+  // ---- 引路星：跟着生长前沿螺旋上升 ----
+  if (build < 0.999) {
+    ctx.globalAlpha = 1;
+    var ft = clamp01(build);
+    var gAng = t * 1.25 + ft * CFG.turns * Math.PI * 2;     // 螺旋角
+    var gR = S.R * (1 - ft) * 1.04 + 3;
+    var gx = S.cx + Math.cos(gAng) * gR;
+    var gy = S.baseY - ft * H;
+    var gFade = 1 - smooth(0.84, 0.999, build);   // 临近长满时慢慢淡出
+    if (gFade <= 0.01) { ctx.restore(); return; }
+    var pl = 0.82 + 0.18 * Math.sin(t * 8.5);
+    var halo = 52 * pl;
+
+    // 大范围光晕
+    var gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, halo);
+    gg.addColorStop(0, 'rgba(255,252,240,' + (0.92 * alpha * gFade) + ')');
+    gg.addColorStop(0.18, 'rgba(255,226,180,' + (0.42 * alpha * gFade) + ')');
+    gg.addColorStop(0.5, 'rgba(255,170,120,' + (0.14 * alpha * gFade) + ')');
+    gg.addColorStop(1, 'rgba(255,140,90,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(gx, gy, halo, 0, 6.2832); ctx.fill();
+
+    // 四道星芒
+    for (var sd2 = 0; sd2 < 4; sd2++) {
+      var sang = sd2 * Math.PI / 2 + t * 0.5;
+      var slen = (sd2 % 2 === 0 ? 46 : 24) * pl;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(sang);
+      var sgr = ctx.createLinearGradient(0, 0, slen, 0);
+      sgr.addColorStop(0, 'rgba(255,250,235,' + (0.75 * alpha * gFade) + ')');
+      sgr.addColorStop(1, 'rgba(255,190,130,0)');
+      ctx.fillStyle = sgr;
+      ctx.beginPath();
+      ctx.moveTo(0, -1.6); ctx.lineTo(slen, 0); ctx.lineTo(0, 1.6);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // 星核
+    ctx.fillStyle = 'rgba(255,255,250,' + (0.98 * alpha * gFade) + ')';
+    ctx.beginPath(); ctx.arc(gx, gy, 3.4 * pl, 0, 6.2832); ctx.fill();
+
+    // 拖尾：往回撒几颗小火星
+    for (var tl = 1; tl <= 5; tl++) {
+      var tp = clamp01(build - tl * 0.022);
+      var ta = t * 1.25 + tp * CFG.turns * Math.PI * 2;
+      var tr = S.R * (1 - tp) * 1.04 + 3;
+      var tx = S.cx + Math.cos(ta) * tr;
+      var ty = S.baseY - tp * H;
+      ctx.fillStyle = 'rgba(255,232,200,' + (0.5 * alpha * gFade / tl) + ')';
+      ctx.beginPath(); ctx.arc(tx, ty, 2.6 / tl + 0.6, 0, 6.2832); ctx.fill();
+    }
+  }
+
   ctx.restore();
 }
 
 function drawTopStar(ctx, t, alpha, pulse, build) {
   if (alpha <= 0.004) return;
-  var born = smooth(0.955, 1.0, build);          // 树长满才出现
+  var born = smooth(0.84, 1.0, build);   // 与引路星交棒：它淡出时这颗亮起          // 树长满才出现
   if (born <= 0.004) return;
   var pop = 1 + (1 - smooth(0.955, 1.0, build)) * 0.0;
   var x = S.cx, y = S.baseY - S.H;
