@@ -241,7 +241,9 @@ var PALETTE = [
   '255,70,160',    // 洋红
   '205,140,255',   // 紫
   '255,220,245',   // 近白
-  '150,220,255'    // 青（爱莉希雅发尾的颜色）
+  '150,220,255',   // 青
+  '255,58,96',     // 红球
+  '255,198,130'    // 金色
 ];
 
 function makeSprite(col, core) {
@@ -319,7 +321,7 @@ function initScene(w, h, seed) {
   S.rng = mulberry32(seed || 20251225);
   RND = S.rng;
   S.cx = w * 0.5;
-  S.baseY = h * 0.800;
+  S.baseY = h * 0.752;
   S.H = Math.min(h * 0.565, 520);
   S.R = Math.min(w * 0.30, S.H * 0.40);
 
@@ -337,7 +339,11 @@ function buildTree() {
   for (var i = 0; i < n; i++) {
     // 越靠下越密
     var t = 1 - Math.pow(rand(0, 1), 0.62);          // 0 底 → 1 顶
-    var ringR = S.R * (1 - t) * rand(0.74, 1.0);      // 锥面，带一点厚度
+    var tierN = 6;
+    var tierPos = t * tierN;
+    var tierFrac = tierPos - Math.floor(tierPos);
+    var scallop = 1 - 0.17 * Math.pow(tierFrac, 1.4);   // 每层由宽到窄，形成裙边
+    var ringR = S.R * (1 - t) * scallop * rand(0.84, 1.0);   // 锥面，带一点厚度
     var onStrand = rand(0, 1) < 0.72;
     var theta = onStrand
       ? t * CFG.turns * Math.PI * 2 + rand(-0.22, 0.22) * CFG.turns
@@ -352,7 +358,42 @@ function buildTree() {
       ph: rand(0, 6.28)
     });
   }
+  // ---- 根系：从树干底部向外舒展 ----
+  S.roots = [];
+  var rootN = 7;
+  for (var ri = 0; ri < rootN; ri++) {
+    var side = ri % 2 === 0 ? 1 : -1;
+    var t01 = (ri / rootN);
+    var spread = (0.30 + rand(0, 0.75)) * side;
+    S.roots.push({
+      x0: rand(-0.3, 0.3) * S.R * 0.06,
+      x1: spread * S.R * (1.15 + rand(0, 0.5)),
+      y1: S.H * (0.006 + rand(0, 0.038)),
+      cxr: spread * S.R * 0.62,
+      cyr: S.H * rand(0.01, 0.045),
+      w: rand(0.5, 1.0) * Math.max(4, S.R * 0.095),
+      ph: rand(0, 6.28)
+    });
+  }
+
   S.ps.sort(function (a, b) { return a.t - b.t; });
+
+  // ---- 红色装饰球 ----
+  S.orns = [];
+  for (var oi = 0; oi < 52; oi++) {
+    var ot = Math.pow(rand(0, 1), 0.72) * 0.93 + 0.02;
+    var oTier = ot * 6;
+    var oFrac = oTier - Math.floor(oTier);
+    var oSca = 1 - 0.17 * Math.pow(oFrac, 1.4);
+    S.orns.push({
+      t: ot,
+      r: S.R * (1 - ot) * oSca * rand(0.82, 0.95),
+      theta: rand(0, Math.PI * 2),
+      size: rand(4.2, 7.4),
+      warm: rand(0, 1) < 0.28,
+      ph: rand(0, 6.28)
+    });
+  }
 
   // 螺旋丝带
   S.ribbons = [];
@@ -571,6 +612,104 @@ function drawTree(ctx, t, alpha, build) {
 
     ctx.globalAlpha = a * alpha;
     ctx.drawImage(S.sprites[p.sprite], sx - sz * 1.9, sy - sz * 1.9, sz * 3.8, sz * 3.8);
+  }
+
+  // ---- 枝条环：每层一圈椭圆亮线，勾勒出分层 ----
+  var tierCount = 6;
+  for (var tk = 0; tk < tierCount; tk++) {
+    var tFrac = tk / tierCount;                     // 0 底
+    if (tFrac > build) break;
+    var ringY = baseY - tFrac * H;
+    var ringRr = S.R * (1 - tFrac) * 1.02;
+    var ringA = (0.22 + 0.18 * (1 - tFrac)) * alpha;
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(255,200,228,' + ringA.toFixed(3) + ')';
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([6 + tk * 3, 9 + (tk % 3) * 4]);
+    ctx.beginPath();
+    ctx.ellipse(cx, ringY, ringRr, ringRr * 0.17, 0, 0, 6.2832);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // ---- 树干 ----
+  var trunkW = Math.max(4, S.R * 0.095);
+  var trunkH = S.H * 0.115;
+  var tg = ctx.createLinearGradient(cx - trunkW, 0, cx + trunkW, 0);
+  tg.addColorStop(0, 'rgba(96,58,26,0)');
+  tg.addColorStop(0.35, 'rgba(150,96,44,' + (0.55 * alpha) + ')');
+  tg.addColorStop(0.5, 'rgba(196,138,70,' + (0.75 * alpha) + ')');
+  tg.addColorStop(0.65, 'rgba(150,96,44,' + (0.55 * alpha) + ')');
+  tg.addColorStop(1, 'rgba(96,58,26,0)');
+  ctx.fillStyle = tg;
+  ctx.beginPath();
+  ctx.moveTo(cx - trunkW, baseY);
+  ctx.lineTo(cx + trunkW, baseY);
+  ctx.lineTo(cx + trunkW * 0.62, baseY + trunkH);
+  ctx.lineTo(cx - trunkW * 0.62, baseY + trunkH);
+  ctx.closePath();
+  ctx.fill();
+
+  // ---- 根系 ----
+  if (S.roots) {
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'round';
+    for (var rj = 0; rj < S.roots.length; rj++) {
+      var rt = S.roots[rj];
+      var rx0 = cx + rt.x0, ry0 = baseY + 2;
+      var rx1 = cx + rt.x1, ry1 = baseY + rt.y1;
+      var rc1x = cx + rt.cxr, rc1y = baseY + rt.cyr;
+
+      var rg = ctx.createLinearGradient(rx0, ry0, rx1, ry1);
+      rg.addColorStop(0, 'rgba(206,150,82,' + (0.62 * alpha) + ')');
+      rg.addColorStop(0.6, 'rgba(150,96,44,' + (0.34 * alpha) + ')');
+      rg.addColorStop(1, 'rgba(96,58,26,0)');
+      // 主线
+      ctx.strokeStyle = rg;
+      ctx.lineWidth = Math.max(1.6, rt.w * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(rx0, ry0);
+      ctx.quadraticCurveTo(rc1x, rc1y, rx1, ry1);
+      ctx.stroke();
+      // 细高光
+      ctx.strokeStyle = 'rgba(255,206,150,' + (0.28 * alpha) + ')';
+      ctx.lineWidth = Math.max(0.7, rt.w * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(rx0, ry0 - 1);
+      ctx.quadraticCurveTo(rc1x, rc1y - 1.5, rx1, ry1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---- 红色装饰球 ----
+  if (S.orns) {
+    for (var oj = 0; oj < S.orns.length; oj++) {
+      var on = S.orns[oj];
+      if (on.t > build) continue;
+      var oang = on.theta + rot * (0.55 + 0.45 * (1 - on.t));
+      var oz = Math.sin(oang);
+      var ox = cx + on.r * Math.cos(oang) * (1 + oz * 0.10);
+      var oy = baseY - on.t * H + Math.sin(t * 0.7 + on.ph) * 1.6;
+      var odep = 0.72 + 0.34 * oz;
+      var oa = (0.45 + 0.55 * ((oz + 1) / 2)) * alpha;
+      var osz = on.size * odep * (0.8 + 0.2 * Math.sin(t * 1.8 + on.ph));
+
+      var spr = on.warm ? S.sprites[6] : S.sprites[5];
+      ctx.globalAlpha = oa;
+      ctx.drawImage(spr, ox - osz * 1.6, oy - osz * 1.6, osz * 3.2, osz * 3.2);
+      // 高光
+      ctx.globalAlpha = oa * 0.9;
+      ctx.fillStyle = 'rgba(255,246,250,0.95)';
+      ctx.beginPath();
+      ctx.arc(ox - osz * 0.22, oy - osz * 0.22, Math.max(0.5, osz * 0.18), 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // 丝带（更亮更白）
