@@ -240,13 +240,6 @@
 
 <!-- 第一幕 -->
 <section class="scene on" id="cover">
-  <svg class="electro" viewBox="0 0 100 100" aria-hidden="true">
-    <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#efe0ff"/><stop offset="1" stop-color="#a56cff"/>
-    </linearGradient></defs>
-    <path d="M58 6 L26 54 h18 L38 94 L76 42 H54 Z" fill="url(#eg)"
-          stroke="rgba(230,210,255,.9)" stroke-width="1.4" stroke-linejoin="round"/>
-  </svg>
   <div class="tag">HAPPY BIRTHDAY</div>
   <div class="name">寿星 李金生</div>
   <div class="sub">十 九 岁</div>
@@ -309,7 +302,8 @@
   var cv = document.getElementById('fx');
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, DPR = 1;
-  var sparks = [], petals = [], confetti = [];
+  var sparks = [], petals = [], confetti = [], bolts = [];
+  var boltTimer = 1.6, flashA = 0;
   var t0 = performance.now();
 
   function resize() {
@@ -410,6 +404,99 @@
     ctx.globalAlpha = 1;
   }
 
+  // ---------- 闪电 ----------
+  function spawnBolt() {
+    var seg = 13, step = (H + 90) / seg;
+    var x = rnd(W * 0.18, W * 0.82), y = -40;
+    var main = [{ x: x, y: y }];
+    for (var i = 0; i < seg; i++) {
+      y += step * rand01(0.8, 1.2);
+      x += rnd(-44, 44);
+      x = Math.max(W * 0.06, Math.min(W * 0.94, x));
+      main.push({ x: x, y: y });
+    }
+    // 分叉
+    var branches = [];
+    var bn = Math.random() < 0.6 ? 2 : 1;
+    for (var b = 0; b < bn; b++) {
+      var si = Math.floor(rnd(2, seg - 2));
+      var bp = [{ x: main[si].x, y: main[si].y }];
+      var bx = main[si].x, by = main[si].y;
+      for (var k = 0; k < 3; k++) {
+        bx += rnd(-46, 46); by += step * rnd(0.35, 0.7);
+        bp.push({ x: bx, y: by });
+      }
+      branches.push(bp);
+    }
+    bolts.push({
+      main: main, branches: branches,
+      age: 0, life: rand01(0.26, 0.4),
+      w: rand01(0.9, 1.7)
+    });
+    flashA = Math.max(flashA, rand01(0.10, 0.20));
+  }
+
+  function rand01(a, b) { return a + Math.random() * (b - a); }
+
+  function drawBolts(dt) {
+    boltTimer -= dt;
+    if (boltTimer <= 0) {
+      spawnBolt();
+      // 偶尔连劈两下
+      if (Math.random() < 0.3) setTimeout(function () { if (bolts.length < 3) spawnBolt(); }, 130);
+      boltTimer = rand01(2.4, 6.0);
+    }
+
+    // 闪白
+    if (flashA > 0.002) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(214,196,255,' + flashA.toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      flashA *= Math.pow(0.02, dt);
+    }
+
+    for (var i = bolts.length - 1; i >= 0; i--) {
+      var b = bolts[i];
+      b.age += dt;
+      if (b.age > b.life) { bolts.splice(i, 1); continue; }
+      var p = b.age / b.life;
+      // 前 25% 迅速亮起，然后衰减
+      var a = p < 0.25 ? p / 0.25 : Math.pow(1 - (p - 0.25) / 0.75, 1.6);
+
+      function stroke(path, wMul, color) {
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+        for (var j = 1; j < path.length; j++) ctx.lineTo(path[j].x, path[j].y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = b.w * wMul;
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(170,120,255,.95)';
+      ctx.shadowBlur = 26;
+
+      // 外辉光
+      stroke(b.main, 5, 'rgba(150,100,255,' + (0.18 * a).toFixed(3) + ')');
+      // 中层
+      stroke(b.main, 2, 'rgba(198,168,255,' + (0.5 * a).toFixed(3) + ')');
+      // 核心
+      ctx.shadowBlur = 10;
+      stroke(b.main, 1, 'rgba(255,255,255,' + (0.95 * a).toFixed(3) + ')');
+
+      // 分叉
+      for (var k = 0; k < b.branches.length; k++) {
+        stroke(b.branches[k], 2.4, 'rgba(180,140,255,' + (0.35 * a).toFixed(3) + ')');
+        stroke(b.branches[k], 0.8, 'rgba(255,255,255,' + (0.7 * a).toFixed(3) + ')');
+      }
+      ctx.restore();
+    }
+  }
+
   function burst(x, y, n) {
     var cols = ['#c79bff', '#ffd27a', '#ff8ac2', '#8ee6ff', '#fff3d6'];
     for (var i = 0; i < n; i++) {
@@ -427,11 +514,13 @@
     var t = (now - t0) / 1000;
     ctx.clearRect(0, 0, W, H);
     drawSparks(dt, t);
+    drawBolts(dt);
     drawPetals(dt, t);
     drawConfetti(dt);
     requestAnimationFrame(loop);
   }
 
+  window.__bolt = spawnBolt;   // 调试用
   window.addEventListener('resize', resize);
   resize();
   requestAnimationFrame(loop);
