@@ -160,7 +160,7 @@
   /* ===== 斩击特效 ===== */
   #slashWrap{position:fixed;inset:0;z-index:8;pointer-events:none;display:none}
   #slashWrap.go{display:block}
-  .sl{position:absolute;left:-25%;top:50%;height:2.4px;transform-origin:0 50%;
+  .sl{position:absolute;left:-25%;top:50%;height:2.4px;transform-origin:50% 50%;
     background:linear-gradient(90deg,rgba(255,255,255,0),#fff 6%,#fff 52%,#d9c6ff 72%,rgba(180,140,255,0));
     opacity:0;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 18px #b98cff) drop-shadow(0 0 46px rgba(150,90,255,.85))}
   .sl.a{transform:rotate(-19deg)}
@@ -519,6 +519,7 @@
   }
 
   var finishing = false;
+  var CUT = null;
 
   function blowOut(c) {
     if (c.classList.contains('out')) return;
@@ -539,9 +540,17 @@
     var flash = document.getElementById('flash');
     var cakeStage = document.getElementById('cakewrap');
 
-    // 刀光
+    // 切口几何：过蛋糕中心高度、角度 -19° 的一条直线
+    var ANG = -19 * Math.PI / 180;
+    var K = Math.tan(ANG);
+    var r = cakeStage.getBoundingClientRect();
+    var cutY = r.top + r.height * 0.55;          // 刀口在屏幕上的高度
+    CUT = { y: cutY, k: K, rect: r };
+
+    // 刀光：让它的中心线正好落在 cutY 上
     wrap.classList.add('go');
     var slA = document.getElementById('slA');
+    slA.style.top = cutY + 'px';
     slA.classList.remove('go');
     void slA.offsetWidth;
     slA.classList.add('go');
@@ -554,12 +563,12 @@
 
     // 沿刀口溅火花
     setTimeout(function () {
-      for (var i = 0; i < 7; i++) {
-        var px = rnd(W * .05, W * .95);
-        var py = H * .5 - Math.tan(19 * Math.PI / 180) * (px - W * .5);
-        burst(px, py, 14);
+      for (var i = 0; i < 8; i++) {
+        var px = rnd(W * .06, W * .94);
+        var py = CUT.y + CUT.k * (px - W * 0.5);
+        burst(px, py, 12);
       }
-    }, 210);
+    }, 205);
 
     // 蛋糕裂成两半
     setTimeout(function () { splitCake(cakeStage); }, 230);
@@ -575,12 +584,24 @@
     if (!stage || stage.dataset.split === '1') return;
     stage.dataset.split = '1';
     var r = stage.getBoundingClientRect();
+    var w = r.width, h = r.height;
+    var mx = w / 2, my = r.top + h * 0.55 - r.top;   // 切口在蛋糕本地坐标里的高度
+    var k = CUT ? CUT.k : Math.tan(-19 * Math.PI / 180);
+
+    function yAt(localX) {
+      return my + k * (localX - mx);
+    }
+    var y0 = Math.max(-h, Math.min(2 * h, yAt(0)));
+    var y1 = Math.max(-h, Math.min(2 * h, yAt(w)));
+    var p0 = (y0 / h) * 100, p1 = (y1 / h) * 100;
+
     var clips = {
-      up: 'polygon(0% 0%, 100% 0%, 100% 47%, 0% 61%)',
-      dn: 'polygon(0% 61%, 100% 47%, 100% 100%, 0% 100%)'
+      up: 'polygon(0% 0%, 100% 0%, 100% ' + p1.toFixed(2) + '%, 0% ' + p0.toFixed(2) + '%)',
+      dn: 'polygon(0% ' + p0.toFixed(2) + '%, 100% ' + p1.toFixed(2) + '%, 100% 100%, 0% 100%)'
     };
+
     var halves = [];
-    ['up', 'dn'].forEach(function (k) {
+    ['up', 'dn'].forEach(function (key) {
       var c = stage.cloneNode(true);
       c.removeAttribute('id');
       c.classList.add('half');
@@ -588,19 +609,19 @@
       c.style.top = r.top + 'px';
       c.style.width = r.width + 'px';
       c.style.height = r.height + 'px';
-      c.style.clipPath = clips[k];
-      c.style.webkitClipPath = clips[k];
+      c.style.clipPath = clips[key];
+      c.style.webkitClipPath = clips[key];
       document.body.appendChild(c);
-      halves.push({ el: c, k: k });
+      halves.push({ el: c, k: key });
     });
     stage.style.opacity = '0';
 
     requestAnimationFrame(function () {
-      halves.forEach(function (h) { h.el.classList.add(h.k); });
+      halves.forEach(function (h2) { h2.el.classList.add(h2.k); });
     });
 
     setTimeout(function () {
-      halves.forEach(function (h) { if (h.el.parentNode) h.el.parentNode.removeChild(h.el); });
+      halves.forEach(function (h2) { if (h2.el.parentNode) h2.el.parentNode.removeChild(h2.el); });
       stage.style.opacity = '';
       stage.dataset.split = '0';
     }, 1400);
