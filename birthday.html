@@ -219,6 +219,24 @@
   .sign .wishline{display:inline-block;margin-top:8px;font-size:13px;letter-spacing:.22em;
     color:#e6ccff;text-shadow:0 0 18px rgba(170,110,255,.55)}
 
+
+  #loot .pad{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  #loot .pad i{width:22px;height:5px;border-radius:2px;
+    background:rgba(255,170,80,.16);border:1px solid rgba(255,170,80,.28);
+    transition:background .18s ease,box-shadow .18s ease}
+  #loot .box.unlocking .pad i{background:#ffb45e;
+    box-shadow:0 0 12px rgba(255,170,60,.95)}
+  #loot .box.unlocking .pad i:nth-child(1){transition-delay:.00s}
+  #loot .box.unlocking .pad i:nth-child(2){transition-delay:.09s}
+  #loot .box.unlocking .pad i:nth-child(3){transition-delay:.18s}
+  #loot .box.unlocking .pad i:nth-child(4){transition-delay:.27s}
+  #loot .box.unlocking .pad i:nth-child(5){transition-delay:.36s}
+  #loot .box.unlocking .pad i:nth-child(6){transition-delay:.45s}
+  #loot .box.unlocked{border-color:rgba(255,200,110,.75);
+    box-shadow:0 0 40px rgba(255,160,60,.22) inset,0 0 26px rgba(255,150,50,.18)}
+  #loot .box.unlocked .pad i{background:#8ef2b0;border-color:rgba(140,255,180,.6);
+    box-shadow:0 0 12px rgba(120,255,170,.9)}
+
   /* 音效按钮 */
   #musicBtn{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;
     width:36px;height:36px;border-radius:50%;border:1px solid rgba(180,140,255,.35);
@@ -267,8 +285,11 @@
 <section class="scene" id="msg">
   <div id="loot">
     <div class="box" id="lootBox">
-      <div class="t">战 利 品 箱</div>
-      <div class="h">点 击 开 箱</div>
+      <div class="t">电 子 保 险 箱</div>
+      <div class="h" id="safeHint">点 击 解 锁</div>
+      <div class="pad" id="safePad">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
     </div>
     <div id="lootItems">
       <div class="item gold"><span>金色物资</span><b>一整年的好运</b></div>
@@ -701,12 +722,25 @@
   if (lootBox) {
     lootBox.addEventListener('click', function () {
       if (lootBox.classList.contains('open')) return;
-      lootBox.classList.add('open');
-      lootBox.querySelector('.t').textContent = '已 开 箱';
-      lootBox.querySelector('.h').textContent = '物 资 清 点 完 成';
-      document.getElementById('lootItems').classList.add('show');
-      var r = lootBox.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+      lootBox.classList.add('open', 'unlocking');
+      var hint = document.getElementById('safeHint');
+      hint.textContent = '正 在 解 锁 …';
+      var pad = document.getElementById('safePad');
+      if (pad) {
+        Array.prototype.forEach.call(pad.children, function (cell, i) {
+          setTimeout(function () { cell.style.transform = 'scaleY(1.9)'; }, i * 90);
+          setTimeout(function () { cell.style.transform = ''; }, i * 90 + 140);
+        });
+      }
+      setTimeout(function () {
+        lootBox.classList.remove('unlocking');
+        lootBox.classList.add('unlocked');
+        lootBox.querySelector('.t').textContent = '已 解 锁';
+        hint.textContent = '物 资 清 点 完 成';
+        document.getElementById('lootItems').classList.add('show');
+        var r = lootBox.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 46);
+      }, 720);
     });
   }
 
@@ -726,9 +760,10 @@
     if (li) li.classList.remove('show');
     var lb = document.getElementById('lootBox');
     if (lb) {
-      lb.classList.remove('open');
-      lb.querySelector('.t').textContent = '战 利 品 箱';
-      lb.querySelector('.h').textContent = '点 击 开 箱';
+      lb.classList.remove('open', 'unlocking', 'unlocked');
+      lb.querySelector('.t').textContent = '电 子 保 险 箱';
+      var sh = document.getElementById('safeHint');
+      if (sh) sh.textContent = '点 击 解 锁';
     }
     hide(msgScene);
     candles.forEach(function (c) { c.classList.remove('out'); });
